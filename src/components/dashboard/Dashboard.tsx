@@ -8,8 +8,10 @@ import {
 
 import { db } from '../../lib/firebase';
 import './Dashboard.css';
+
 import OrderManagement from '../orders/OrderManagement';
 import ProductManagement from '../products/ProductManagement';
+import ServiceManagement from '../services/ServiceManagement';
 
 type AdminOrder = {
   id: string;
@@ -33,9 +35,9 @@ export default function Dashboard({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-const [activeView, setActiveView] = useState<
-  'dashboard' | 'orders' | 'products'
->('dashboard');
+  const [activeView, setActiveView] = useState<
+    'dashboard' | 'orders' | 'products' | 'services'
+  >('dashboard');
 
   useEffect(() => {
     async function fetchOrders() {
@@ -127,12 +129,19 @@ const [activeView, setActiveView] = useState<
             Manage Orders
           </button>
 
-<button
-  className={activeView === 'products' ? 'active' : ''}
-  onClick={() => setActiveView('products')}
->
-  Manage Products
-</button>
+          <button
+            className={activeView === 'products' ? 'active' : ''}
+            onClick={() => setActiveView('products')}
+          >
+            Manage Products
+          </button>
+
+          <button
+            className={activeView === 'services' ? 'active' : ''}
+            onClick={() => setActiveView('services')}
+          >
+            Manage Services
+          </button>
 
           <span>{adminEmail}</span>
 
@@ -259,17 +268,21 @@ const [activeView, setActiveView] = useState<
             </>
           )}
 
-    </main>
+        </main>
 
-) : activeView === 'orders' ? (
+      ) : activeView === 'orders' ? (
 
-  <OrderManagement />
+        <OrderManagement />
 
-) : (
+      ) : activeView === 'products' ? (
 
-  <ProductManagement />
+        <ProductManagement />
 
-)}
+      ) : (
+
+        <ServiceManagement />
+
+      )}
 
     </div>
   );
