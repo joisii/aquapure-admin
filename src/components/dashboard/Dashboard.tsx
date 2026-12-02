@@ -12,6 +12,8 @@ import './Dashboard.css';
 import OrderManagement from '../orders/OrderManagement';
 import ProductManagement from '../products/ProductManagement';
 import ServiceManagement from '../services/ServiceManagement';
+import DealerManagement from '../dealers/DealerManagement';
+import DealerPricingManagement from '../dealers/DealerPricingManagement';
 
 type AdminOrder = {
   id: string;
@@ -30,21 +32,23 @@ export default function Dashboard({
   adminEmail,
   onLogout,
 }: DashboardProps) {
-
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const [activeView, setActiveView] = useState<
-    'dashboard' | 'orders' | 'products' | 'services'
+    | 'dashboard'
+    | 'orders'
+    | 'products'
+    | 'services'
+    | 'dealers'
+    | 'dealer-pricing'
   >('dashboard');
 
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const snapshot = await getDocs(
-          collection(db, 'orders')
-        );
+        const snapshot = await getDocs(collection(db, 'orders'));
 
         const orderData = snapshot.docs.map((orderDoc) => ({
           ...orderDoc.data(),
@@ -54,16 +58,13 @@ export default function Dashboard({
         orderData.sort((a, b) => {
           const dateA = a.createdAt?.toMillis() ?? 0;
           const dateB = b.createdAt?.toMillis() ?? 0;
-
           return dateB - dateA;
         });
 
         setOrders(orderData);
-
       } catch (err) {
         console.error('Dashboard error:', err);
         setError('Unable to load orders. Please try again.');
-
       } finally {
         setLoading(false);
       }
@@ -84,10 +85,7 @@ export default function Dashboard({
 
   const totalSales = orders
     .filter((order) => order.status !== 'cancelled')
-    .reduce(
-      (sum, order) => sum + Number(order.total || 0),
-      0
-    );
+    .reduce((sum, order) => sum + Number(order.total || 0), 0);
 
   const formatPrice = (amount: number) =>
     new Intl.NumberFormat('en-IN', {
@@ -98,23 +96,18 @@ export default function Dashboard({
 
   const formatDate = (date?: Timestamp | null) => {
     if (!date) return 'Date unavailable';
-
     return date.toDate().toLocaleDateString('en-IN');
   };
 
   return (
     <div className="dashboard-page">
-
-      {/* Header */}
       <header className="dashboard-header">
-
         <div>
           <h1>AquaPure Admin</h1>
           <p>Welcome back, Administrator</p>
         </div>
 
         <div className="admin-account">
-
           <button
             className={activeView === 'dashboard' ? 'active' : ''}
             onClick={() => setActiveView('dashboard')}
@@ -143,41 +136,43 @@ export default function Dashboard({
             Manage Services
           </button>
 
+          <button
+            className={activeView === 'dealers' ? 'active' : ''}
+            onClick={() => setActiveView('dealers')}
+          >
+            Manage Dealers
+          </button>
+
+          <button
+            className={activeView === 'dealer-pricing' ? 'active' : ''}
+            onClick={() => setActiveView('dealer-pricing')}
+          >
+            Manage Dealer Prices
+          </button>
+
           <span>{adminEmail}</span>
 
           <button onClick={onLogout}>
             Logout
           </button>
-
         </div>
-
       </header>
 
-      {/* Conditional Screen Rendering */}
       {activeView === 'dashboard' ? (
-
         <main className="dashboard-content">
-
           <h2>Dashboard Overview</h2>
 
           <p className="dashboard-description">
             Monitor your AquaPure business activities.
           </p>
 
-          {loading && (
-            <p>Loading dashboard data...</p>
-          )}
+          {loading && <p>Loading dashboard data...</p>}
 
-          {error && (
-            <p className="dashboard-error">{error}</p>
-          )}
+          {error && <p className="dashboard-error">{error}</p>}
 
           {!loading && !error && (
             <>
-
-              {/* Dashboard Statistics */}
               <section className="stats-grid">
-
                 <div className="stat-card">
                   <span>Total Orders</span>
                   <h2>{totalOrders}</h2>
@@ -197,24 +192,16 @@ export default function Dashboard({
                   <span>Total Order Value</span>
                   <h2>{formatPrice(totalSales)}</h2>
                 </div>
-
               </section>
 
-              {/* Recent Orders */}
               <section className="recent-orders">
-
                 <h2>Recent Orders</h2>
 
                 {orders.length === 0 ? (
-
                   <p>No orders have been placed yet.</p>
-
                 ) : (
-
                   <div className="table-wrapper">
-
                     <table>
-
                       <thead>
                         <tr>
                           <th>Order ID</th>
@@ -226,64 +213,38 @@ export default function Dashboard({
                       </thead>
 
                       <tbody>
-
                         {orders.slice(0, 5).map((order) => (
-
                           <tr key={order.id}>
-
                             <td>{order.id.slice(0, 8)}</td>
-
                             <td>{order.customerName}</td>
-
+                            <td>{formatDate(order.createdAt)}</td>
+                            <td>{formatPrice(order.total)}</td>
                             <td>
-                              {formatDate(order.createdAt)}
-                            </td>
-
-                            <td>
-                              {formatPrice(order.total)}
-                            </td>
-
-                            <td>
-                              <span
-                                className={`status ${order.status}`}
-                              >
+                              <span className={`status ${order.status}`}>
                                 {order.status}
                               </span>
                             </td>
-
                           </tr>
-
                         ))}
-
                       </tbody>
-
                     </table>
-
                   </div>
-
                 )}
-
               </section>
-
             </>
           )}
-
         </main>
-
       ) : activeView === 'orders' ? (
-
         <OrderManagement />
-
       ) : activeView === 'products' ? (
-
         <ProductManagement />
-
-      ) : (
-
+      ) : activeView === 'services' ? (
         <ServiceManagement />
-
+      ) : activeView === 'dealers' ? (
+        <DealerManagement />
+      ) : (
+        <DealerPricingManagement />
       )}
-
     </div>
   );
 }

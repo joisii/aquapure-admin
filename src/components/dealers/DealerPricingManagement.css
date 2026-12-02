@@ -1,0 +1,111 @@
+
+.dealer-pricing {
+  padding: 28px;
+  color: #1e293b;
+}
+
+.dealer-pricing-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dealer-pricing-heading h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.dealer-pricing-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.dealer-pricing-refresh,
+.dealer-pricing-save {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  background: #087eaa;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dealer-pricing-refresh:disabled,
+.dealer-pricing-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dealer-pricing-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.dealer-pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+}
+
+.dealer-pricing-table th,
+.dealer-pricing-table td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.dealer-pricing-table th {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 13px;
+}
+
+.dealer-pricing-table td {
+  font-size: 14px;
+}
+
+.dealer-pricing-table input {
+  width: 130px;
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.dealer-pricing-table input:focus {
+  outline: 2px solid #7dd3fc;
+  border-color: #087eaa;
+}
+
+.dealer-pricing-error {
+  color: #dc2626;
+  margin-bottom: 16px;
+}
+
+.dealer-pricing-success {
+  color: #15803d;
+  margin-bottom: 16px;
+}
+
+.dealer-pricing-note {
+  margin-top: 16px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .dealer-pricing {
+    padding: 16px;
+  }
+
+  .dealer-pricing-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
